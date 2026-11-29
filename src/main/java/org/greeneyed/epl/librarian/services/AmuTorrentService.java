@@ -38,6 +38,7 @@ public class AmuTorrentService {
   private final Set<String> submittedMagnets = java.util.concurrent.ConcurrentHashMap.newKeySet();
   private static final Pattern MAGNET_HASH = Pattern.compile("(?:[?&])xt=urn:btih:([^&]+)", Pattern.CASE_INSENSITIVE);
   private static final Pattern EPL_BOOK_ID = Pattern.compile("(?i)(?:^|[^a-z0-9])EPL_(\\d+)(?:_|$)");
+  private static final String EPUB_CATEGORY = "epub";
 
   @Value("${amutorrent_enabled:false}")
   private boolean enabled;
@@ -49,9 +50,6 @@ public class AmuTorrentService {
   private String instanceId;
   @Value("${amutorrent_client_id:qbittorrent}")
   private String clientId;
-  @Value("${amutorrent_category:epub}")
-  private String category;
-
   public void submitMissingCatalanBooks(Iterable<Libro> books) {
     if (!enabled || apiKey.isBlank() || instanceId.isBlank()) {
       log.warn("aMuTorrent no està actiu o falta configuració (enabled={}, apiKey={}, instanceId={})", enabled, !apiKey.isBlank(),
@@ -181,7 +179,7 @@ public class AmuTorrentService {
       body.put("links", java.util.List.of(magnet));
       body.put("instanceId", instanceId);
       // aMuTorrent REST v1 documents this field as categoryName.
-      body.put("categoryName", category);
+      body.put("categoryName", EPUB_CATEGORY);
       URI endpoint = URI.create(normalizedBaseUrl() + "/api/v1/downloads/magnets");
       HttpRequest request = HttpRequest.newBuilder(endpoint)
           .timeout(Duration.ofSeconds(20))
